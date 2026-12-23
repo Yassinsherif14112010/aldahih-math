@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
-
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:sqflite/sqflite.dart';
-import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'services/sync_service.dart';
 import 'providers/app_provider.dart';
@@ -16,11 +12,6 @@ import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Initialize database factory for web
-  if (kIsWeb) {
-    databaseFactory = databaseFactoryFfiWeb;
-  }
 
   // Initialize Supabase Cloud Connection if configured
   if (SyncService.isConfigured) {
