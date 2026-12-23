@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/attendance.dart';
 import '../models/student.dart';
-import '../models/study_group.dart';
 import '../theme/app_theme.dart';
 import '../widgets/content_width_provider.dart';
 import '../widgets/empty_state.dart';
@@ -174,16 +173,16 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     // Smart Cross-Group Attendance Check
     if (_activeSessionGroupId != null &&
         student.groupId != _activeSessionGroupId) {
-      final currentGroupName = app.groups
-              .where((g) => g.id == student.groupId)
-              .map((g) => g.name)
-              .firstOrNull ??
-          'بدون مجموعة';
-      final targetGroupName = app.groups
-              .where((g) => g.id == _activeSessionGroupId)
-              .map((g) => g.name)
-              .firstOrNull ??
-          'المجموعة الحالية';
+      final currentGroups = app.groups
+          .where((g) => g.id == student.groupId)
+          .map((g) => g.name);
+      final currentGroupName =
+          currentGroups.isNotEmpty ? currentGroups.first : 'بدون مجموعة';
+      final targetGroups = app.groups
+          .where((g) => g.id == _activeSessionGroupId)
+          .map((g) => g.name);
+      final targetGroupName =
+          targetGroups.isNotEmpty ? targetGroups.first : 'المجموعة الحالية';
 
       if (!mounted) return;
       final choice = await showDialog<String>(
@@ -476,7 +475,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                   else ...[
                     _BarcodeCard(
                         ctrl: _barcodeCtrl,
-                        onSubmit: _handleBarcodeSubmit),
+                        onSubmit: _handleBarcodeSubmit,
+                        onCameraScan: _handleCameraQrScan),
                     const SizedBox(height: 12),
                     _RollCard(
                       ctrl: _rollCtrl,

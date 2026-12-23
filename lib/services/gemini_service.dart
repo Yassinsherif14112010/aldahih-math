@@ -89,8 +89,12 @@ ${customQuestion != null && customQuestion.trim().isNotEmpty ? '\nسؤال ال�
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body) as Map<String, dynamic>;
         final candidates = data['candidates'] as List?;
-        final text = candidates?.firstOrNull?['content']?['parts']
-            ?.firstOrNull?['text'] as String?;
+        final firstCandidate =
+            (candidates != null && candidates.isNotEmpty) ? candidates.first : null;
+        final parts = firstCandidate?['content']?['parts'] as List?;
+        final text = (parts != null && parts.isNotEmpty)
+            ? parts.first['text'] as String?
+            : null;
         if (text != null && text.trim().isNotEmpty) {
           return (text: text.trim(), usedCloud: true);
         }

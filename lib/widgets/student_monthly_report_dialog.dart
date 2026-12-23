@@ -58,11 +58,11 @@ class _StudentMonthlyReportDialogState
     final app = context.watch<AppProvider>();
     final theme = Theme.of(context);
     final student = widget.student;
-    final groupName = app.groups
-            .where((g) => g.id == student.groupId)
-            .map((g) => g.name)
-            .firstOrNull ??
-        'بدون مجموعة';
+    final matchedGroups = app.groups
+        .where((g) => g.id == student.groupId)
+        .map((g) => g.name);
+    final groupName =
+        matchedGroups.isNotEmpty ? matchedGroups.first : 'بدون مجموعة';
 
     final present = _attendance
         .where((a) => a.status == AttendanceStatus.present)

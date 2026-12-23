@@ -3,13 +3,13 @@ import 'package:arabic_teacher_flutter/providers/app_provider.dart';
 
 void main() {
   group('AppProvider', () {
-    test('generateBarcode returns 6-digit string', () {
+    test('generateBarcode returns 4-digit string', () {
       final provider = AppProvider();
       final code = provider.generateBarcode();
-      expect(code.length, 6);
+      expect(code.length, 4);
       expect(int.tryParse(code), isNotNull);
-      expect(int.parse(code), greaterThanOrEqualTo(100000));
-      expect(int.parse(code), lessThanOrEqualTo(999999));
+      expect(int.parse(code), greaterThanOrEqualTo(1000));
+      expect(int.parse(code), lessThanOrEqualTo(9999));
     });
 
     test('generateBarcode produces unique codes', () {

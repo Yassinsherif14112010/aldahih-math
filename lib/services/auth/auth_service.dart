@@ -44,7 +44,7 @@ class AuthService {
       throw Exception('كلمة المرور غير صحيحة.');
     }
 
-    await AuthRateLimiter.reset(builtInTeacherEmail);
+    await AuthRateLimiter.recordSuccessfulLogin(builtInTeacherEmail);
     _currentEmail = builtInTeacherEmail;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('remember_me_enabled', true);

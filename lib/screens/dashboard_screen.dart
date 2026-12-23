@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
+import '../models/attendance.dart';
 import '../models/study_group.dart';
 import '../theme/app_theme.dart';
 import '../widgets/content_width_provider.dart';
@@ -206,7 +207,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final scopedPresent = app.todayAttendance
         .where((a) =>
             scopedIds.contains(a.studentId) &&
-            a.status.value == 'present')
+            a.status == AttendanceStatus.present)
         .length;
     final scopedActive =
         scopedStudents.where((s) => s.status == 'active').length;
