@@ -46,7 +46,17 @@ jobs:
           exit $CODE
 
       - name: Run unit & widget tests
-        run: flutter test
+        run: |
+          set +e
+          flutter test > test_out.txt 2>&1
+          CODE=$?
+          cat test_out.txt
+          if [ $CODE -ne 0 ]; then
+            grep -E "\[E\]|Expected:|Actual:|Exception" test_out.txt | head -n 15 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+          exit $CODE
 
       - name: Build Android APKs (split-per-abi for Tab A6 2016 & modern devices)
         run: flutter build apk --release --split-per-abi
