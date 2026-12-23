@@ -117,39 +117,53 @@ class _TabletLayout extends StatelessWidget {
     final sidebarBg = isDark ? AppColors.darkSidebar : AppColors.lightSidebar;
 
     return Scaffold(
-      body: Row(
-        children: [
-          // ── Sidebar ──────────────────────────────────────────────────────
-          SizedBox(
-            width: 230,
-            child: _Sidebar(
-              items: items,
-              selectedIndex: selectedIndex,
-              onSelect: onSelect,
-              backgroundColor: sidebarBg,
-            ),
-          ),
-          // ── Content ──────────────────────────────────────────────────────
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return ContentWidthProvider(
-                  contentWidth: constraints.maxWidth,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 250),
-                    transitionBuilder: (child, animation) =>
-                        FadeTransition(opacity: animation, child: child),
-                    child: IndexedStack(
-                      key: ValueKey<int>(selectedIndex),
-                      index: selectedIndex,
-                      children: items.map((i) => i.screen).toList(),
+      body: LiquidGlassBackdrop(
+        child: SafeArea(
+          child: Row(
+            children: [
+              // ── Floating Liquid Glass Sidebar ────────────────────────────
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 12, 12, 12),
+                child: SizedBox(
+                  width: 232,
+                  child: LiquidGlassContainer(
+                    borderRadius: BorderRadius.circular(28),
+                    blurSigma: 24,
+                    tintColor: isDark
+                        ? AppColors.darkSidebar.withAlpha(200)
+                        : Colors.white.withAlpha(205),
+                    child: _Sidebar(
+                      items: items,
+                      selectedIndex: selectedIndex,
+                      onSelect: onSelect,
+                      backgroundColor: Colors.transparent,
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              ),
+              // ── Content ──────────────────────────────────────────────────
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return ContentWidthProvider(
+                      contentWidth: constraints.maxWidth,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        transitionBuilder: (child, animation) =>
+                            FadeTransition(opacity: animation, child: child),
+                        child: IndexedStack(
+                          key: ValueKey<int>(selectedIndex),
+                          index: selectedIndex,
+                          children: items.map((i) => i.screen).toList(),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -188,9 +202,10 @@ class _PhoneLayout extends StatelessWidget {
 
     return Scaffold(
       extendBody: true,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
+      body: LiquidGlassBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
           children: [
             // ── Dedicated Mobile Liquid Glass Header ─────────────────────
             Padding(
@@ -298,6 +313,7 @@ class _PhoneLayout extends StatelessWidget {
           ],
         ),
       ),
+      ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: LiquidGlassNavBar(
@@ -342,14 +358,14 @@ class _Sidebar extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
-            // ── Logo / Brand ──────────────────────────────────────────────
+            // ── Logo / Brand (compact so all 5 nav items fit cleanly) ───
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
               child: Row(
                 children: [
                   Container(
-                    width: 52,
-                    height: 52,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: [
@@ -501,13 +517,13 @@ class _Sidebar extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             Divider(
               color:
                   isDark ? Colors.white.withAlpha(26) : AppColors.lightBorder,
               height: 1,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
 
             // ── Navigation items (Liquid Glass draggable droplet) ────────
             Expanded(
@@ -529,7 +545,7 @@ class _Sidebar extends StatelessWidget {
 
             // ── Sync & Footer ──────────────────────────────────────────────
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
               child: Consumer<AppProvider>(
                 builder: (context, app, _) {
                   final pending = app.pendingSyncCount;

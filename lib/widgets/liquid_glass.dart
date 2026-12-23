@@ -3,6 +3,165 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 
+/// Subtle ambient canvas behind Liquid Glass surfaces so frosted glass
+/// refracts soft architectural depth in both Dark Mode and Light Mode.
+class LiquidGlassBackdrop extends StatelessWidget {
+  final Widget child;
+
+  const LiquidGlassBackdrop({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkBg : AppColors.lightBg,
+      ),
+      child: Stack(
+        children: [
+          // Soft ambient top-right warm matte-gold glow
+          Positioned(
+            top: -120,
+            right: -90,
+            child: IgnorePointer(
+              child: Container(
+                width: 360,
+                height: 360,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.primary.withAlpha(isDark ? 26 : 22),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withAlpha(isDark ? 34 : 28),
+                      blurRadius: 120,
+                      spreadRadius: 40,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Soft ambient bottom-left cool sapphire/navy mist
+          Positioned(
+            bottom: -140,
+            left: -100,
+            child: IgnorePointer(
+              child: Container(
+                width: 400,
+                height: 400,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: (isDark
+                          ? const Color(0xFF1D4ED8)
+                          : const Color(0xFF60A5FA))
+                      .withAlpha(isDark ? 22 : 20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (isDark
+                              ? const Color(0xFF1D4ED8)
+                              : const Color(0xFF93C5FD))
+                          .withAlpha(isDark ? 28 : 26),
+                      blurRadius: 130,
+                      spreadRadius: 50,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// Interactive Apple Liquid Glass pill chip (for grade selectors & filters).
+class LiquidGlassChip extends StatefulWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const LiquidGlassChip({
+    super.key,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  State<LiquidGlassChip> createState() => _LiquidGlassChipState();
+}
+
+class _LiquidGlassChipState extends State<LiquidGlassChip> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        HapticFeedback.selectionClick();
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        duration: const Duration(milliseconds: 140),
+        scale: _pressed ? 0.94 : 1.0,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                color: widget.isSelected
+                    ? AppColors.primary.withAlpha(isDark ? 215 : 235)
+                    : (isDark
+                        ? Colors.white.withAlpha(20)
+                        : Colors.white.withAlpha(185)),
+                border: Border.all(
+                  width: 1.2,
+                  color: widget.isSelected
+                      ? AppColors.primaryLight.withAlpha(220)
+                      : (isDark
+                          ? Colors.white.withAlpha(48)
+                          : Colors.white.withAlpha(240)),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: widget.isSelected
+                        ? AppColors.primary.withAlpha(75)
+                        : Colors.black.withAlpha(isDark ? 35 : 12),
+                    blurRadius: widget.isSelected ? 14 : 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Text(
+                widget.label,
+                style: TextStyle(
+                  fontFamily: 'Cairo',
+                  fontSize: 12.5,
+                  fontWeight:
+                      widget.isSelected ? FontWeight.w800 : FontWeight.w600,
+                  color: widget.isSelected
+                      ? Colors.white
+                      : (isDark ? Colors.white70 : const Color(0xFF1E293B)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Apple-style Liquid Glass surface with frosted blur, specular rim highlight,
 /// and subtle refractive depth.
 class LiquidGlassContainer extends StatelessWidget {
@@ -379,7 +538,7 @@ class LiquidGlassVerticalNav extends StatefulWidget {
 
 class _LiquidGlassVerticalNavState extends State<LiquidGlassVerticalNav>
     with SingleTickerProviderStateMixin {
-  static const double _itemHeight = 54.0;
+  static const double _itemHeight = 46.0;
   late AnimationController _animCtrl;
   double _currentPos = 0;
   bool _isDragging = false;

@@ -87,7 +87,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       body: Stack(
         children: [
           Column(
@@ -102,7 +102,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
                 child: TextField(
                   onChanged: (v) => setState(() => _search = v),
                   decoration: InputDecoration(
-                    hintText: 'ابحث عن طالب أو رقم الـ ID / QR...',
+                    hintText: 'ابحث عن طالب أو رقم الباركود / ID...',
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: _search.isNotEmpty
                         ? IconButton(
@@ -341,7 +341,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
                           child: TextField(
                             controller: barcodeCtrl,
                             decoration: InputDecoration(
-                              labelText: 'رقم الـ ID / كود QR (4 أرقام أو مطبوع)',
+                              labelText: 'رقم الـ ID / الباركود (4 أرقام أو مطبوع)',
                               errorText: idError,
                             ),
                           ),
@@ -351,9 +351,9 @@ class _StudentsScreenState extends State<StudentsScreen> {
                           onPressed: () async {
                             final scanned = await QrScannerDialog.scan(
                               ctx,
-                              title: 'ربط QR مطبوع جديد بالطالب',
+                              title: 'ربط باركود مطبوع جديد بالطالب',
                               subtitle:
-                                  'صوّر الكيو آر المطبوع لربطه بهذا الطالب فوراً',
+                                  'صوّر الباركود المطبوع لربطه بهذا الطالب فوراً',
                             );
                             if (scanned != null && scanned.isNotEmpty) {
                               setDialogState(() {
@@ -362,8 +362,8 @@ class _StudentsScreenState extends State<StudentsScreen> {
                               });
                             }
                           },
-                          icon: const Icon(Icons.qr_code_scanner, size: 18),
-                          label: const Text('مسح QR'),
+                          icon: const Icon(Icons.barcode_reader, size: 18),
+                          label: const Text('مسح باركود'),
                         ),
                       ],
                     ),

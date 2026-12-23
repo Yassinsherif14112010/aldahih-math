@@ -234,8 +234,8 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   Future<void> _handleCameraQrScan() async {
     final scanned = await QrScannerDialog.scan(
       context,
-      title: 'مسح QR الحضور بكاميرا التابلت',
-      subtitle: 'وجّه الكاميرا لكود الطالب لتسجيل حضوره فوراً',
+      title: 'مسح باركود الحضور بكاميرا التابلت',
+      subtitle: 'وجّه الكاميرا لباركود الطالب لتسجيل حضوره فوراً',
     );
     if (scanned != null && scanned.isNotEmpty) {
       await _processScannedOrEnteredCode(scanned);
@@ -311,7 +311,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       body: _loadingRecords
           ? const Center(child: ShimmerLoading(width: 320, height: 160, borderRadius: 16))
           : SingleChildScrollView(
@@ -611,7 +611,7 @@ class _BarcodeCard extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: onCameraScan,
                   icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                  label: const Text('كاميرا QR'),
+                  label: const Text('كاميرا باركود'),
                 ),
               ],
             ),
@@ -625,7 +625,7 @@ class _BarcodeCard extends StatelessWidget {
                     keyboardType: TextInputType.number,
                     onSubmitted: (_) => onSubmit(),
                     decoration: const InputDecoration(
-                      hintText: 'أدخل رقم الطالب (4 أرقام) أو امسح QR...',
+                      hintText: 'أدخل رقم الطالب (4 أرقام) أو امسح الباركود...',
                     ),
                   ),
                 ),

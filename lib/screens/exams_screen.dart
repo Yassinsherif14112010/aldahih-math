@@ -45,7 +45,7 @@ class _ExamsScreenState extends State<ExamsScreen> {
         : app.students.where((s) => s.grade == effectiveGrade).toList();
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       body: SingleChildScrollView(
         padding: EdgeInsets.all(padding),
         child: Column(

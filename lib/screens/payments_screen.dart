@@ -51,7 +51,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     final total = filtered.fold<double>(0, (sum, p) => sum + p.amount);
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       body: SingleChildScrollView(
         padding: EdgeInsets.all(padding),
         child: Column(

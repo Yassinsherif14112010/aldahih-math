@@ -10,14 +10,14 @@ class QrScannerDialog extends StatefulWidget {
 
   const QrScannerDialog({
     super.key,
-    this.title = 'مسح كود الطالب (QR)',
-    this.subtitle = 'وجّه كاميرا التابلت نحو كود الطالب',
+    this.title = 'مسح باركود الطالب',
+    this.subtitle = 'وجّه كاميرا التابلت نحو الباركود',
   });
 
   static Future<String?> scan(
     BuildContext context, {
-    String title = 'مسح كود الطالب (QR)',
-    String subtitle = 'وجّه كاميرا التابلت نحو كود الطالب',
+    String title = 'مسح باركود الطالب',
+    String subtitle = 'وجّه كاميرا التابلت نحو الباركود',
   }) {
     return showDialog<String>(
       context: context,
@@ -33,6 +33,16 @@ class _QrScannerDialogState extends State<QrScannerDialog> {
   final MobileScannerController _controller = MobileScannerController(
     detectionSpeed: DetectionSpeed.noDuplicates,
     facing: CameraFacing.back,
+    formats: const [
+      BarcodeFormat.code128,
+      BarcodeFormat.code39,
+      BarcodeFormat.code93,
+      BarcodeFormat.ean13,
+      BarcodeFormat.ean8,
+      BarcodeFormat.codabar,
+      BarcodeFormat.itf,
+      BarcodeFormat.qrCode,
+    ],
   );
   bool _handled = false;
   bool _torchOn = false;
@@ -158,16 +168,23 @@ class _QrScannerDialogState extends State<QrScannerDialog> {
                       }
                     },
                   ),
-                  // Targeting reticle
+                  // Wide rectangular 1D Barcode targeting reticle
                   IgnorePointer(
                     child: Container(
-                      width: 210,
-                      height: 210,
+                      width: 280,
+                      height: 115,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: AppColors.primaryLight,
                           width: 2.5,
+                        ),
+                      ),
+                      child: Center(
+                        child: Container(
+                          height: 2,
+                          margin: const EdgeInsets.symmetric(horizontal: 14),
+                          color: AppColors.red.withAlpha(200),
                         ),
                       ),
                     ),

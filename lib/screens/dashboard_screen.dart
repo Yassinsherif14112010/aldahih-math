@@ -11,6 +11,7 @@ import '../widgets/confirm_dialog.dart';
 import '../widgets/motion/staggered_list_item.dart';
 import '../widgets/motion/premium_interactive_widget.dart';
 import '../widgets/motion/shimmer_loading.dart';
+import '../widgets/liquid_glass.dart';
 import '../widgets/smart_ai_dialog.dart';
 
 /// Dashboard — overview stats, study groups management, quick actions.
@@ -47,12 +48,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       body: RefreshIndicator(
         onRefresh: app.loadAll,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.all(padding),
+          padding: EdgeInsets.fromLTRB(padding, 12, padding, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -65,7 +66,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 22),
 
               // ── Stats grid ───────────────────────────────────────────────
-              _buildStatsGrid(context, app),
+              _buildStatsGrid(context, app, contentWidth),
               const SizedBox(height: 32),
 
               // ── Two-column layout on tablet ───────────────────────────────
@@ -171,25 +172,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildGradeSelector(
       BuildContext context, AppProvider app, ThemeData theme) {
-    final isDark = theme.brightness == Brightness.dark;
     final selected = app.selectedGrade;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
       child: Row(
         children: [
-          _GradeChip(
+          LiquidGlassChip(
             label: 'كل الصفوف',
             isSelected: selected == null,
-            isDark: isDark,
             onTap: () => app.setSelectedGrade(null),
           ),
           ..._grades.map((g) => Padding(
                 padding: const EdgeInsets.only(right: 8),
-                child: _GradeChip(
+                child: LiquidGlassChip(
                   label: g.replaceFirst('الصف ', ''),
                   isSelected: selected == g,
-                  isDark: isDark,
                   onTap: () => app.setSelectedGrade(g),
                 ),
               )),
@@ -201,7 +200,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // ─── Stats grid ───────────────────────────────────────────────────────────
 
   Widget _buildStatsGrid(
-      BuildContext context, AppProvider app) {
+      BuildContext context, AppProvider app, double contentWidth) {
     final scopedStudents = app.filteredStudents;
     final scopedIds = scopedStudents.map((s) => s.id).toSet();
     final scopedPresent = app.todayAttendance
@@ -249,11 +248,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 220,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        mainAxisExtent: 125,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: contentWidth >= 560 ? 4 : 2,
+        crossAxisSpacing: 14,
+        mainAxisSpacing: 14,
+        mainAxisExtent: 128,
       ),
       itemCount: stats.length,
       itemBuilder: (context, i) {
@@ -544,66 +543,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 }
 
 // ─── Helper widgets ───────────────────────────────────────────────────────────
-
-class _GradeChip extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  const _GradeChip({
-    required this.label,
-    required this.isSelected,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: isSelected
-              ? AppColors.primary
-              : (isDark
-                  ? Colors.white.withAlpha(18)
-                  : Colors.white.withAlpha(220)),
-          border: Border.all(
-            color: isSelected
-                ? AppColors.primaryLight
-                : (isDark
-                    ? Colors.white.withAlpha(40)
-                    : AppColors.lightBorder),
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppColors.primary.withAlpha(70),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ]
-              : null,
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Cairo',
-            fontSize: 12.5,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected
-                ? Colors.white
-                : (isDark ? Colors.white70 : const Color(0xFF334155)),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _GroupTile extends StatelessWidget {
   final StudyGroup group;
