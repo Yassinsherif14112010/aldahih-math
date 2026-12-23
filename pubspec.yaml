@@ -30,18 +30,18 @@ dependencies:
   barcode_widget: ^2.0.4
 
   # Camera QR scanning & optional photo verification (Tab A6 2016 API 21+ & Web)
-  mobile_scanner: ^5.2.3
+  mobile_scanner: ^7.0.0
   image_picker: ^1.1.2
 
   # Offline PDF generation & sharing/printing
   pdf: ^3.11.1
-  printing: ^5.13.4
+  printing: ^5.15.0
 
   # HTTP client for Gemini API
   http: ^1.2.2
 
-  # Date/number formatting
-  intl: 0.20.2
+  # Date/number formatting (follows flutter_localizations pin)
+  intl: any
 
   # Preferences (theme, teacher name)
   shared_preferences: ^2.3.2
@@ -57,7 +57,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^4.0.0
   sqflite_common_ffi: ^2.3.3
-  flutter_launcher_icons: ^0.13.1
+  flutter_launcher_icons: ^0.14.4
 
 flutter_launcher_icons:
   android: "ic_launcher"

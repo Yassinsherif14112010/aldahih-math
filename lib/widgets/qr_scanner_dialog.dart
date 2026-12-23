@@ -117,7 +117,7 @@ class _QrScannerDialogState extends State<QrScannerDialog> {
                 children: [
                   MobileScanner(
                     controller: _controller,
-                    errorBuilder: (context, error, child) {
+                    errorBuilder: (context, error) {
                       return Center(
                         child: Padding(
                           padding: const EdgeInsets.all(20),
