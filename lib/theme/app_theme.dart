@@ -59,11 +59,11 @@ class AppTheme {
         ),
       ),
       cardTheme: CardThemeData(
-        color: AppColors.darkCard.withAlpha(205),
+        color: AppColors.darkCard.withAlpha(140),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: Colors.white.withAlpha(32), width: 1.1),
+          side: BorderSide(color: Colors.white.withAlpha(56), width: 1.25),
         ),
       ),
       inputDecorationTheme: _inputDecoration(
@@ -191,11 +191,11 @@ class AppTheme {
         ),
       ),
       cardTheme: CardThemeData(
-        color: Colors.white.withAlpha(215),
+        color: Colors.white.withAlpha(155),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: Colors.white.withAlpha(245), width: 1.3),
+          side: BorderSide(color: Colors.white.withAlpha(245), width: 1.4),
         ),
       ),
       inputDecorationTheme: _inputDecoration(

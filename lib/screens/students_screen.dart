@@ -292,7 +292,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
     final parentPhoneCtrl =
         TextEditingController(text: existing?.parentPhone ?? '');
     final barcodeCtrl = TextEditingController(
-        text: existing?.barcodeNumber ?? app.generateBarcode());
+        text: existing?.barcodeNumber ?? '');
     String? selectedGrade = existing?.grade ?? app.selectedGrade;
     int? selectedGroupId = existing?.groupId;
     bool feePaid = existing?.feePaid ?? false;
@@ -341,7 +341,8 @@ class _StudentsScreenState extends State<StudentsScreen> {
                           child: TextField(
                             controller: barcodeCtrl,
                             decoration: InputDecoration(
-                              labelText: 'رقم الـ ID / الباركود (4 أرقام أو مطبوع)',
+                              labelText: 'الباركود المطبوع (امسحه بالكاميرا)',
+                              hintText: 'اضغط مسح باركود لربط كارت الطالب',
                               errorText: idError,
                             ),
                           ),
@@ -422,9 +423,13 @@ class _StudentsScreenState extends State<StudentsScreen> {
               ElevatedButton(
                 onPressed: () async {
                   if (nameCtrl.text.trim().isEmpty) return;
-                  final code = barcodeCtrl.text.trim().isEmpty
-                      ? app.generateBarcode()
-                      : barcodeCtrl.text.trim();
+                  final code = barcodeCtrl.text.trim();
+                  if (code.isEmpty) {
+                    setDialogState(() {
+                      idError = 'يرجى مسح الباركود المطبوع أو إدخال رقمه أولاً';
+                    });
+                    return;
+                  }
                   final duplicate = app.findStudentByBarcode(code);
                   if (duplicate != null && duplicate.id != existing?.id) {
                     setDialogState(() {
@@ -702,6 +707,45 @@ class _StudentRow extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                _ActionBtn(
+                  icon: Icons.barcode_reader,
+                  color: AppColors.primary,
+                  tooltip: 'ربط باركود بالكاميرا',
+                  onTap: () async {
+                    final scanned = await QrScannerDialog.scan(
+                      context,
+                      title: 'ربط باركود بالطالب: ${student.name}',
+                      subtitle: 'امسح الكارت المطبوع لربطه بهذا الطالب فوراً',
+                    );
+                    if (scanned == null || scanned.trim().isEmpty) return;
+                    final code = scanned.trim();
+                    final dup = app.findStudentByBarcode(code);
+                    if (dup != null && dup.id != student.id) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                                'هذا الباركود مربوط بالفعل بالطالب: ${dup.name}'),
+                            backgroundColor: AppColors.red,
+                          ),
+                        );
+                      }
+                      return;
+                    }
+                    await app.updateStudent(
+                        student.copyWith(barcodeNumber: code));
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                              'تم ربط الباركود ($code) بالطالب ${student.name} بنجاح ✓'),
+                          backgroundColor: AppColors.emerald,
+                        ),
+                      );
+                    }
+                  },
+                ),
+                const SizedBox(width: 6),
                 _ActionBtn(
                   icon: Icons.assessment_outlined,
                   color: AppColors.emerald,

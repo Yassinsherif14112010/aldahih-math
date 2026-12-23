@@ -109,36 +109,49 @@ class _LiquidGlassChipState extends State<LiquidGlassChip> {
       onTapCancel: () => setState(() => _pressed = false),
       child: AnimatedScale(
         duration: const Duration(milliseconds: 140),
-        scale: _pressed ? 0.94 : 1.0,
+        scale: _pressed ? 0.93 : 1.0,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
-                color: widget.isSelected
-                    ? AppColors.primary.withAlpha(isDark ? 215 : 235)
-                    : (isDark
-                        ? Colors.white.withAlpha(20)
-                        : Colors.white.withAlpha(185)),
-                border: Border.all(
-                  width: 1.2,
-                  color: widget.isSelected
-                      ? AppColors.primaryLight.withAlpha(220)
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: widget.isSelected
+                      ? [
+                          AppColors.primaryLight.withAlpha(isDark ? 190 : 210),
+                          AppColors.primary.withAlpha(isDark ? 175 : 205),
+                        ]
                       : (isDark
-                          ? Colors.white.withAlpha(48)
-                          : Colors.white.withAlpha(240)),
+                          ? [
+                              Colors.white.withAlpha(34),
+                              Colors.white.withAlpha(12),
+                            ]
+                          : [
+                              Colors.white.withAlpha(175),
+                              Colors.white.withAlpha(105),
+                            ]),
+                ),
+                border: Border.all(
+                  width: 1.3,
+                  color: widget.isSelected
+                      ? Colors.white.withAlpha(200)
+                      : (isDark
+                          ? Colors.white.withAlpha(75)
+                          : Colors.white.withAlpha(245)),
                 ),
                 boxShadow: [
                   BoxShadow(
                     color: widget.isSelected
-                        ? AppColors.primary.withAlpha(75)
-                        : Colors.black.withAlpha(isDark ? 35 : 12),
-                    blurRadius: widget.isSelected ? 14 : 8,
-                    offset: const Offset(0, 3),
+                        ? AppColors.primary.withAlpha(85)
+                        : Colors.black.withAlpha(isDark ? 40 : 14),
+                    blurRadius: widget.isSelected ? 16 : 10,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
@@ -187,14 +200,14 @@ class LiquidGlassContainer extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final baseTint = tintColor ??
         (isDark
-            ? const Color(0xFF141E2E).withAlpha(175)
-            : Colors.white.withAlpha(195));
+            ? const Color(0xFF142442).withAlpha(115)
+            : Colors.white.withAlpha(135));
     final rimTop = isDark
-        ? Colors.white.withAlpha(65)
-        : Colors.white.withAlpha(235);
+        ? Colors.white.withAlpha(105)
+        : Colors.white.withAlpha(245);
     final rimBottom = isDark
-        ? Colors.white.withAlpha(16)
-        : AppColors.primary.withAlpha(35);
+        ? Colors.white.withAlpha(24)
+        : AppColors.primary.withAlpha(45);
 
     return Container(
       margin: margin,
@@ -202,10 +215,10 @@ class LiquidGlassContainer extends StatelessWidget {
         borderRadius: borderRadius,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(isDark ? 95 : 24),
-            blurRadius: 24,
+            color: Colors.black.withAlpha(isDark ? 90 : 20),
+            blurRadius: 28,
             spreadRadius: -4,
-            offset: const Offset(0, 10),
+            offset: const Offset(0, 12),
           ),
         ],
       ),
@@ -220,19 +233,21 @@ class LiquidGlassContainer extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
+                stops: const [0.0, 0.35, 1.0],
                 colors: [
+                  Colors.white.withAlpha(isDark ? 42 : 175),
                   baseTint,
-                  baseTint.withAlpha((baseTint.a * 255 * 0.85).round()),
+                  baseTint.withAlpha((baseTint.a * 255 * 0.72).round()),
                 ],
               ),
               border: Border.all(
-                width: 1.2,
+                width: 1.35,
                 color: rimTop,
               ),
               boxShadow: [
                 BoxShadow(
                   color: rimBottom,
-                  blurRadius: 1,
+                  blurRadius: 2,
                   spreadRadius: 0,
                 ),
               ],
@@ -356,7 +371,7 @@ class _LiquidGlassNavBarState extends State<LiquidGlassNavBar>
     }
     setState(() {
       _currentPos = nextPos;
-      _dragVelocityStretch = (delta * 2.2).clamp(0.0, 0.28);
+      _dragVelocityStretch = (delta * 2.8).clamp(0.0, 0.36);
     });
   }
 
@@ -411,41 +426,44 @@ class _LiquidGlassNavBarState extends State<LiquidGlassNavBar>
                     // ── Liquid Water-Droplet Lens ──────────────────────────
                     Positioned(
                       left: pillLeft.clamp(0.0, totalWidth - pillWidth),
-                      top: _isDragging ? -2 : 2,
-                      bottom: _isDragging ? -2 : 2,
+                      top: _isDragging ? -3 : 2,
+                      bottom: _isDragging ? -3 : 2,
                       width: pillWidth,
                       child: AnimatedScale(
-                        duration: const Duration(milliseconds: 160),
-                        scale: _isDragging ? 1.07 : 1.0,
+                        duration: const Duration(milliseconds: 150),
+                        scale: _isDragging ? 1.10 : 1.0,
                         child: Container(
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(26),
+                            borderRadius: BorderRadius.circular(28),
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
+                              stops: const [0.0, 0.45, 1.0],
                               colors: isDark
                                   ? [
-                                      AppColors.primaryLight.withAlpha(85),
-                                      AppColors.primary.withAlpha(55),
+                                      Colors.white.withAlpha(95),
+                                      AppColors.primaryLight.withAlpha(55),
+                                      AppColors.primary.withAlpha(38),
                                     ]
                                   : [
-                                      Colors.white.withAlpha(240),
-                                      AppColors.primary.withAlpha(38),
+                                      Colors.white.withAlpha(230),
+                                      Colors.white.withAlpha(115),
+                                      AppColors.primary.withAlpha(42),
                                     ],
                             ),
                             border: Border.all(
                               color: isDark
-                                  ? Colors.white.withAlpha(90)
+                                  ? Colors.white.withAlpha(135)
                                   : Colors.white.withAlpha(255),
-                              width: 1.4,
+                              width: 1.6,
                             ),
                             boxShadow: [
                               BoxShadow(
                                 color: AppColors.primary
-                                    .withAlpha(_isDragging ? 95 : 55),
-                                blurRadius: _isDragging ? 18 : 12,
-                                spreadRadius: _isDragging ? 1 : 0,
-                                offset: const Offset(0, 3),
+                                    .withAlpha(_isDragging ? 110 : 60),
+                                blurRadius: _isDragging ? 22 : 14,
+                                spreadRadius: _isDragging ? 2 : 0,
+                                offset: const Offset(0, 4),
                               ),
                             ],
                           ),
@@ -637,42 +655,45 @@ class _LiquidGlassVerticalNavState extends State<LiquidGlassVerticalNav>
         height: totalHeight,
         child: Stack(
           children: [
-            // Droplet Pill
+            // Droplet Pill (clear watery refraction lens)
             Positioned(
               left: 8,
               right: 8,
-              top: (_currentPos * _itemHeight) + 3 - (_stretch * 12),
-              height: (_itemHeight - 6) * (1 + _stretch),
+              top: (_currentPos * _itemHeight) + 2 - (_stretch * 14),
+              height: (_itemHeight - 4) * (1 + _stretch),
               child: AnimatedScale(
-                duration: const Duration(milliseconds: 150),
-                scale: _isDragging ? 1.04 : 1.0,
+                duration: const Duration(milliseconds: 140),
+                scale: _isDragging ? 1.06 : 1.0,
                 child: Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(18),
                     gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.45, 1.0],
                       colors: isDark
                           ? [
-                              AppColors.primaryLight.withAlpha(75),
-                              AppColors.primary.withAlpha(45),
+                              Colors.white.withAlpha(85),
+                              AppColors.primaryLight.withAlpha(48),
+                              AppColors.primary.withAlpha(32),
                             ]
                           : [
-                              Colors.white.withAlpha(235),
-                              AppColors.primary.withAlpha(32),
+                              Colors.white.withAlpha(225),
+                              Colors.white.withAlpha(110),
+                              AppColors.primary.withAlpha(40),
                             ],
                     ),
                     border: Border.all(
                       color: isDark
-                          ? Colors.white.withAlpha(75)
+                          ? Colors.white.withAlpha(125)
                           : Colors.white.withAlpha(255),
-                      width: 1.2,
+                      width: 1.5,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withAlpha(_isDragging ? 85 : 40),
-                        blurRadius: _isDragging ? 16 : 10,
-                        offset: const Offset(0, 3),
+                        color: AppColors.primary.withAlpha(_isDragging ? 95 : 48),
+                        blurRadius: _isDragging ? 18 : 12,
+                        offset: const Offset(0, 4),
                       ),
                     ],
                   ),
