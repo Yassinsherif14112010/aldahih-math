@@ -35,7 +35,15 @@ jobs:
         run: dart run flutter_launcher_icons
 
       - name: Analyze Dart code
-        run: flutter analyze --no-fatal-warnings --no-fatal-infos
+        run: |
+          set +e
+          flutter analyze --no-fatal-warnings --no-fatal-infos > analyze.txt 2>&1
+          CODE=$?
+          cat analyze.txt
+          grep -E "^[[:space:]]*(error|warning) • " analyze.txt | head -n 10 | while IFS= read -r line; do
+            echo "::error::$line"
+          done
+          exit $CODE
 
       - name: Run unit & widget tests
         run: flutter test
