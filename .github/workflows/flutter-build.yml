@@ -25,6 +25,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.38.10'
           channel: 'stable'
           cache: true
 
@@ -61,7 +62,7 @@ jobs:
       - name: Build Android APKs (split-per-abi for Tab A6 2016 & modern devices)
         run: |
           set +e
-          flutter build apk --release --split-per-abi --android-skip-build-dependency-validation > apk_build.txt 2>&1
+          flutter build apk --release --split-per-abi > apk_build.txt 2>&1
           CODE=$?
           cat apk_build.txt
           if [ $CODE -ne 0 ]; then
@@ -72,7 +73,7 @@ jobs:
           exit $CODE
 
       - name: Build Universal Android APK (for emulators)
-        run: flutter build apk --release --android-skip-build-dependency-validation
+        run: flutter build apk --release
 
       - name: Build Flutter Web
         run: flutter build web --release
