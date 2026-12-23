@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" dir="rtl">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Rakkas&amp;family=Reem+Kufi:wght@700&amp;family=Cairo:wght@800&amp;display=swap');
+      .hero-word {
+        font-family: 'Rakkas', 'Aldhabi', 'Traditional Arabic', serif;
+        font-size: 230px;
+        font-weight: 400;
+        fill: #C5A059;
+      }
+      .second-line {
+        font-family: 'Rakkas', 'Aldhabi', 'Traditional Arabic', serif;
+        font-size: 112px;
+        font-weight: 400;
+        fill: #C5A059;
+      }
+      .teacher-name {
+        font-family: 'Reem Kufi', 'Cairo', sans-serif;
+        font-size: 52px;
+        font-weight: 700;
+        fill: #C5A059;
+      }
+    </style>
+  </defs>
+
+  <!-- 100% Flat Solid Deep Navy Background (No Gradients) -->
+  <rect width="1024" height="1024" fill="#0F1D3A"/>
+
+  <!-- Subtle Geometric Diamond Framing Accent behind the Stacked Lockup (Flat Matte Gold) -->
+  <g fill="none" stroke="#C5A059" opacity="0.14" stroke-width="3">
+    <polygon points="512,92 932,512 512,932 92,512"/>
+    <circle cx="512" cy="512" r="355"/>
+  </g>
+
+  <!-- Top Sculptural Freehand Calligraphic Brush Crown & Clean Math Badge -->
+  <!-- Sweeping asymmetric calligraphic ink stroke above the wordmark -->
+  <path d="M 278 242 C 395 162, 625 158, 748 228 C 632 184, 412 188, 294 252 Z" fill="#C5A059"/>
+
+  <!-- Clean, Accurate Vector Math Accents (Positioned cleanly in negative space, zero letter overlap) -->
+  <!-- Center-top accurate symmetric Infinity (∞) Lemniscate -->
+  <g transform="translate(512, 165)" fill="none" stroke="#C5A059" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 0,0 C 14,-22 42,-22 42,0 C 42,22 14,22 0,0 C -14,-22 -42,-22 -42,0 C -42,22 -14,22 0,0 Z"/>
+  </g>
+
+  <!-- Left geometric accent: Clean Vector Square Root (√) -->
+  <path d="M 155 412 L 169 412 L 180 438 L 199 384 L 242 384"
+        fill="none" stroke="#C5A059" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.82"/>
+
+  <!-- Right geometric accent: Clean Vector Sigma (Σ) -->
+  <path d="M 862 384 L 814 384 L 842 411 L 814 438 L 862 438"
+        fill="none" stroke="#C5A059" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.82"/>
+
+  <!-- STACKED ARABIC FREEHAND LOGOTYPE BLOCK (Behance / الخط الحر Composition) -->
+  <!-- Row 1: Huge Dominant "الدحيح" -->
+  <text x="518" y="458" text-anchor="middle" class="hero-word">الدحيح</text>
+
+  <!-- Row 2: Tightly Stacked "في الرياضيات" -->
+  <text x="512" y="616" text-anchor="middle" class="second-line">في الرياضيات</text>
+
+  <!-- Sculptural Calligraphic Brush Underline + Clean Vector Pi (π) Medallion -->
+  <path d="M 218 684 C 310 668, 395 676, 462 684 C 392 694, 308 696, 218 684 Z" fill="#C5A059"/>
+  <path d="M 806 684 C 714 668, 629 676, 562 684 C 632 694, 716 696, 806 684 Z" fill="#C5A059"/>
+
+  <!-- Clean Vector Pi (π) Centered Between the Brush Strokes -->
+  <g transform="translate(512, 684)" fill="none" stroke="#C5A059" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -21,-13 L 21,-13"/>
+    <path d="M -9,-13 L -11,16"/>
+    <path d="M 9,-13 L 9,10 C 9,15 13,17 18,15"/>
+  </g>
+
+  <!-- Row 3: Refined Signature "طه شاكر" -->
+  <text x="512" y="782" text-anchor="middle" class="teacher-name">طه شاكر</text>
+
+  <!-- Small Calligraphic Diamond Dots Accent Below Signature -->
+  <g fill="#C5A059" opacity="0.85">
+    <polygon points="512,812 522,822 512,832 502,822"/>
+    <polygon points="484,816 490,822 484,828 478,822"/>
+    <polygon points="540,816 546,822 540,828 534,822"/>
+  </g>
+</svg>

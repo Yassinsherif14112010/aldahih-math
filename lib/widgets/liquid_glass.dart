@@ -1,0 +1,583 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../theme/app_theme.dart';
+
+/// Apple-style Liquid Glass surface with frosted blur, specular rim highlight,
+/// and subtle refractive depth.
+class LiquidGlassContainer extends StatelessWidget {
+  final Widget child;
+  final BorderRadius borderRadius;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final double blurSigma;
+  final Color? tintColor;
+
+  const LiquidGlassContainer({
+    super.key,
+    required this.child,
+    this.borderRadius = const BorderRadius.all(Radius.circular(24)),
+    this.padding,
+    this.margin,
+    this.blurSigma = 22,
+    this.tintColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final baseTint = tintColor ??
+        (isDark
+            ? const Color(0xFF141E2E).withAlpha(175)
+            : Colors.white.withAlpha(195));
+    final rimTop = isDark
+        ? Colors.white.withAlpha(65)
+        : Colors.white.withAlpha(235);
+    final rimBottom = isDark
+        ? Colors.white.withAlpha(16)
+        : AppColors.primary.withAlpha(35);
+
+    return Container(
+      margin: margin,
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(isDark ? 95 : 24),
+            blurRadius: 24,
+            spreadRadius: -4,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              borderRadius: borderRadius,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  baseTint,
+                  baseTint.withAlpha((baseTint.a * 255 * 0.85).round()),
+                ],
+              ),
+              border: Border.all(
+                width: 1.2,
+                color: rimTop,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: rimBottom,
+                  blurRadius: 1,
+                  spreadRadius: 0,
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Descriptor for a Liquid Glass navigation destination.
+class LiquidNavDestination {
+  final String label;
+  final IconData icon;
+  final IconData activeIcon;
+
+  const LiquidNavDestination({
+    required this.label,
+    required this.icon,
+    required this.activeIcon,
+  });
+}
+
+/// Apple Phone-app style Liquid Glass bottom navigation bar.
+/// Supports both tapping and pressing & dragging a finger across items:
+/// a translucent water-droplet glass lens glides, stretches, and snaps
+/// smoothly under the finger.
+class LiquidGlassNavBar extends StatefulWidget {
+  final List<LiquidNavDestination> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+
+  const LiquidGlassNavBar({
+    super.key,
+    required this.items,
+    required this.selectedIndex,
+    required this.onSelect,
+  });
+
+  @override
+  State<LiquidGlassNavBar> createState() => _LiquidGlassNavBarState();
+}
+
+class _LiquidGlassNavBarState extends State<LiquidGlassNavBar>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animCtrl;
+  late Animation<double> _posAnim;
+
+  double _currentPos = 0;
+  double _dragVelocityStretch = 0;
+  bool _isDragging = false;
+  int _lastHapticIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentPos = widget.selectedIndex.toDouble();
+    _lastHapticIndex = widget.selectedIndex;
+    _animCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 360),
+    );
+    _posAnim = AlwaysStoppedAnimation(_currentPos);
+  }
+
+  @override
+  void didUpdateWidget(covariant LiquidGlassNavBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_isDragging && oldWidget.selectedIndex != widget.selectedIndex) {
+      _animateTo(widget.selectedIndex.toDouble());
+      _lastHapticIndex = widget.selectedIndex;
+    }
+  }
+
+  @override
+  void dispose() {
+    _animCtrl.dispose();
+    super.dispose();
+  }
+
+  void _animateTo(double target) {
+    final start = _currentPos;
+    _posAnim = Tween<double>(begin: start, end: target).animate(
+      CurvedAnimation(parent: _animCtrl, curve: Curves.easeOutBack),
+    )..addListener(() {
+        setState(() {
+          _currentPos = _posAnim.value;
+          _dragVelocityStretch *= 0.85;
+        });
+      });
+    _animCtrl.forward(from: 0);
+  }
+
+  double _dxToLogicalPos(double dx, double width, bool isRtl) {
+    final count = widget.items.length;
+    final itemWidth = width / count;
+    final raw = (dx / itemWidth) - 0.5;
+    final clamped = raw.clamp(0.0, (count - 1).toDouble());
+    return isRtl ? (count - 1) - clamped : clamped;
+  }
+
+  void _handleDragStart(DragStartDetails details, double width, bool isRtl) {
+    _animCtrl.stop();
+    setState(() {
+      _isDragging = true;
+      _currentPos = _dxToLogicalPos(details.localPosition.dx, width, isRtl);
+    });
+    HapticFeedback.lightImpact();
+  }
+
+  void _handleDragUpdate(DragUpdateDetails details, double width, bool isRtl) {
+    final nextPos = _dxToLogicalPos(details.localPosition.dx, width, isRtl);
+    final delta = (nextPos - _currentPos).abs();
+    final nearest = nextPos.round().clamp(0, widget.items.length - 1);
+    if (nearest != _lastHapticIndex) {
+      _lastHapticIndex = nearest;
+      HapticFeedback.selectionClick();
+      widget.onSelect(nearest);
+    }
+    setState(() {
+      _currentPos = nextPos;
+      _dragVelocityStretch = (delta * 2.2).clamp(0.0, 0.28);
+    });
+  }
+
+  void _handleDragEnd(DragEndDetails details) {
+    final target = _currentPos.round().clamp(0, widget.items.length - 1);
+    setState(() {
+      _isDragging = false;
+      _dragVelocityStretch = 0;
+    });
+    _animateTo(target.toDouble());
+    if (target != widget.selectedIndex) {
+      widget.onSelect(target);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final count = widget.items.length;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: LiquidGlassContainer(
+        borderRadius: BorderRadius.circular(32),
+        blurSigma: 26,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final totalWidth = constraints.maxWidth;
+            final itemWidth = totalWidth / count;
+
+            // Convert logical position (0..count-1) to visual left offset
+            final visualIndex =
+                isRtl ? (count - 1) - _currentPos : _currentPos;
+            final pillWidth = itemWidth * (1 + _dragVelocityStretch);
+            final pillLeft = (visualIndex * itemWidth) -
+                ((pillWidth - itemWidth) / 2);
+
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: (d) =>
+                  _handleDragStart(d, totalWidth, isRtl),
+              onHorizontalDragUpdate: (d) =>
+                  _handleDragUpdate(d, totalWidth, isRtl),
+              onHorizontalDragEnd: _handleDragEnd,
+              child: SizedBox(
+                height: 60,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // ── Liquid Water-Droplet Lens ──────────────────────────
+                    Positioned(
+                      left: pillLeft.clamp(0.0, totalWidth - pillWidth),
+                      top: _isDragging ? -2 : 2,
+                      bottom: _isDragging ? -2 : 2,
+                      width: pillWidth,
+                      child: AnimatedScale(
+                        duration: const Duration(milliseconds: 160),
+                        scale: _isDragging ? 1.07 : 1.0,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(26),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: isDark
+                                  ? [
+                                      AppColors.primaryLight.withAlpha(85),
+                                      AppColors.primary.withAlpha(55),
+                                    ]
+                                  : [
+                                      Colors.white.withAlpha(240),
+                                      AppColors.primary.withAlpha(38),
+                                    ],
+                            ),
+                            border: Border.all(
+                              color: isDark
+                                  ? Colors.white.withAlpha(90)
+                                  : Colors.white.withAlpha(255),
+                              width: 1.4,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.primary
+                                    .withAlpha(_isDragging ? 95 : 55),
+                                blurRadius: _isDragging ? 18 : 12,
+                                spreadRadius: _isDragging ? 1 : 0,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    // ── Nav Items ──────────────────────────────────────────
+                    Row(
+                      children: List.generate(count, (i) {
+                        final item = widget.items[i];
+                        final distance = (_currentPos - i).abs();
+                        final proximity = (1.0 - distance).clamp(0.0, 1.0);
+                        final isActive = i == widget.selectedIndex;
+
+                        final activeColor = isDark
+                            ? AppColors.primaryLight
+                            : AppColors.primaryDark;
+                        final inactiveColor = isDark
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFF475569);
+                        final color = Color.lerp(
+                            inactiveColor, activeColor, proximity)!;
+
+                        return Expanded(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              widget.onSelect(i);
+                            },
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Transform.scale(
+                                  scale: 1.0 + (proximity * 0.12),
+                                  child: Icon(
+                                    isActive ? item.activeIcon : item.icon,
+                                    color: color,
+                                    size: 22,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  item.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: 'Cairo',
+                                    fontSize: 10.5,
+                                    fontWeight: isActive
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: color,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Vertical Liquid Glass dock for Tablet sidebar with drag-to-scrub droplet.
+class LiquidGlassVerticalNav extends StatefulWidget {
+  final List<LiquidNavDestination> items;
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+
+  const LiquidGlassVerticalNav({
+    super.key,
+    required this.items,
+    required this.selectedIndex,
+    required this.onSelect,
+  });
+
+  @override
+  State<LiquidGlassVerticalNav> createState() => _LiquidGlassVerticalNavState();
+}
+
+class _LiquidGlassVerticalNavState extends State<LiquidGlassVerticalNav>
+    with SingleTickerProviderStateMixin {
+  static const double _itemHeight = 54.0;
+  late AnimationController _animCtrl;
+  double _currentPos = 0;
+  bool _isDragging = false;
+  double _stretch = 0;
+  int _lastHaptic = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentPos = widget.selectedIndex.toDouble();
+    _lastHaptic = widget.selectedIndex;
+    _animCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 340),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant LiquidGlassVerticalNav oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_isDragging && oldWidget.selectedIndex != widget.selectedIndex) {
+      _animateTo(widget.selectedIndex.toDouble());
+      _lastHaptic = widget.selectedIndex;
+    }
+  }
+
+  @override
+  void dispose() {
+    _animCtrl.dispose();
+    super.dispose();
+  }
+
+  void _animateTo(double target) {
+    final start = _currentPos;
+    final anim = Tween<double>(begin: start, end: target).animate(
+      CurvedAnimation(parent: _animCtrl, curve: Curves.easeOutBack),
+    );
+    void listener() {
+      setState(() {
+        _currentPos = anim.value;
+        _stretch *= 0.85;
+      });
+    }
+
+    anim.addListener(listener);
+    _animCtrl.forward(from: 0).whenComplete(() => anim.removeListener(listener));
+  }
+
+  double _dyToPos(double dy) {
+    return ((dy / _itemHeight) - 0.5)
+        .clamp(0.0, (widget.items.length - 1).toDouble());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final count = widget.items.length;
+    final totalHeight = count * _itemHeight;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragStart: (d) {
+        _animCtrl.stop();
+        setState(() {
+          _isDragging = true;
+          _currentPos = _dyToPos(d.localPosition.dy);
+        });
+        HapticFeedback.lightImpact();
+      },
+      onVerticalDragUpdate: (d) {
+        final next = _dyToPos(d.localPosition.dy);
+        final delta = (next - _currentPos).abs();
+        final nearest = next.round().clamp(0, count - 1);
+        if (nearest != _lastHaptic) {
+          _lastHaptic = nearest;
+          HapticFeedback.selectionClick();
+          widget.onSelect(nearest);
+        }
+        setState(() {
+          _currentPos = next;
+          _stretch = (delta * 1.8).clamp(0.0, 0.25);
+        });
+      },
+      onVerticalDragEnd: (_) {
+        final target = _currentPos.round().clamp(0, count - 1);
+        setState(() {
+          _isDragging = false;
+          _stretch = 0;
+        });
+        _animateTo(target.toDouble());
+        if (target != widget.selectedIndex) {
+          widget.onSelect(target);
+        }
+      },
+      child: SizedBox(
+        height: totalHeight,
+        child: Stack(
+          children: [
+            // Droplet Pill
+            Positioned(
+              left: 8,
+              right: 8,
+              top: (_currentPos * _itemHeight) + 3 - (_stretch * 12),
+              height: (_itemHeight - 6) * (1 + _stretch),
+              child: AnimatedScale(
+                duration: const Duration(milliseconds: 150),
+                scale: _isDragging ? 1.04 : 1.0,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: isDark
+                          ? [
+                              AppColors.primaryLight.withAlpha(75),
+                              AppColors.primary.withAlpha(45),
+                            ]
+                          : [
+                              Colors.white.withAlpha(235),
+                              AppColors.primary.withAlpha(32),
+                            ],
+                    ),
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withAlpha(75)
+                          : Colors.white.withAlpha(255),
+                      width: 1.2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withAlpha(_isDragging ? 85 : 40),
+                        blurRadius: _isDragging ? 16 : 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // Items
+            Column(
+              children: List.generate(count, (i) {
+                final item = widget.items[i];
+                final proximity =
+                    (1.0 - (_currentPos - i).abs()).clamp(0.0, 1.0);
+                final isActive = i == widget.selectedIndex;
+                final activeColor =
+                    isDark ? AppColors.primaryLight : AppColors.primaryDark;
+                final inactiveColor = isDark
+                    ? const Color(0xFF94A3B8)
+                    : const Color(0xFF475569);
+                final color = Color.lerp(inactiveColor, activeColor, proximity)!;
+
+                return SizedBox(
+                  height: _itemHeight,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      widget.onSelect(i);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      child: Row(
+                        children: [
+                          Transform.scale(
+                            scale: 1.0 + (proximity * 0.1),
+                            child: Icon(
+                              isActive ? item.activeIcon : item.icon,
+                              color: color,
+                              size: 21,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              item.label,
+                              style: TextStyle(
+                                fontFamily: 'Cairo',
+                                fontSize: 14,
+                                fontWeight: isActive
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: color,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
