@@ -65,8 +65,8 @@ jobs:
           CODE=$?
           cat apk_build.txt
           if [ $CODE -ne 0 ]; then
-            grep -E "FAILURE:|What went wrong:|e: |ERROR:|Exception|Execution failed" apk_build.txt | head -n 15 | while IFS= read -r line; do
-              echo "::error::$line"
+            grep -A 12 "What went wrong:" apk_build.txt | head -n 15 | while IFS= read -r line; do
+              [ -n "$line" ] && echo "::error::$line"
             done
           fi
           exit $CODE
