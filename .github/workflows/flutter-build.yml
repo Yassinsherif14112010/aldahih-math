@@ -59,7 +59,17 @@ jobs:
           exit $CODE
 
       - name: Build Android APKs (split-per-abi for Tab A6 2016 & modern devices)
-        run: flutter build apk --release --split-per-abi
+        run: |
+          set +e
+          flutter build apk --release --split-per-abi > apk_build.txt 2>&1
+          CODE=$?
+          cat apk_build.txt
+          if [ $CODE -ne 0 ]; then
+            grep -E "FAILURE:|What went wrong:|e: |ERROR:|Exception|Execution failed" apk_build.txt | head -n 15 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+          exit $CODE
 
       - name: Build Universal Android APK (for emulators)
         run: flutter build apk --release
